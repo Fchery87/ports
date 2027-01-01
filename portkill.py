@@ -289,45 +289,149 @@ def terminate(job: Job) -> str | None:
 # ---- UI --------------------------------------------------------------------
 
 PALETTES = {
-    "light": dict(bg="#F6F7F9", ink="#1F2430", muted="#687083", faint="#8A91A1",
-                  rule="#E2E5EB", lamp="#C2620A", lamp_hover="#A8540A", lamp_text="#FFFFFF",
-                  lamp_off="#E4B98F", stop="#C42B1C", stop_wash="alpha(#C42B1C, 0.08)",
-                  hover="alpha(#1F2430, 0.035)", disabled="#A9AFBB"),
-    "dark": dict(bg="#1C2029", ink="#E6E9EF", muted="#9BA3B4", faint="#7F8798",
-                 rule="#2C313C", lamp="#F0A24A", lamp_hover="#F5B566", lamp_text="#1C2029",
-                 lamp_off="#5C4630", stop="#FF7A6B", stop_wash="alpha(#FF7A6B, 0.14)",
-                 hover="alpha(#E6E9EF, 0.04)", disabled="#5A6170"),
+    "light": dict(
+        bg="#F6F7F9", surface="#FFFFFF", surface2="#F1F3F7", surface_hover="#F5F6F9",
+        ink="#1F2430", muted="#687083", faint="#8A91A1",
+        rule="#E2E5EB", rule_strong="#D3D8E0",
+        lamp="#C2620A", lamp_ink="#9A4A05", lamp_fill="#B15708", lamp_hover="#9A4A05",
+        lamp_text="#FFFFFF", lamp_off="#E4B98F", lamp_wash="alpha(#C2620A, 0.08)",
+        lamp_row="alpha(#C2620A, 0.05)", lamp_row_hover="alpha(#C2620A, 0.08)",
+        lamp_line="alpha(#C2620A, 0.28)",
+        stop="#C42B1C", stop_wash="alpha(#C42B1C, 0.08)", stop_line="alpha(#C42B1C, 0.35)",
+        hover="alpha(#1F2430, 0.045)", input="#FFFFFF", badge_bg="#EEF1F5",
+        badge_ink="#3A4354", disabled="#A9AFBB", shadow="alpha(#1F2430, 0.07)",
+        focus="#2F6FED", focus_ring="alpha(#2F6FED, 0.22)",
+    ),
+    "dark": dict(
+        bg="#1C2029", surface="#222733", surface2="#2A303E", surface_hover="#2B3240",
+        ink="#E6E9EF", muted="#9BA3B4", faint="#7F8798",
+        rule="#303746", rule_strong="#3E4657",
+        lamp="#F0A24A", lamp_ink="#F5B566", lamp_fill="#F0A24A", lamp_hover="#F5B566",
+        lamp_text="#1C2029", lamp_off="#5C4630", lamp_wash="alpha(#F0A24A, 0.10)",
+        lamp_row="alpha(#F0A24A, 0.055)", lamp_row_hover="alpha(#F0A24A, 0.085)",
+        lamp_line="alpha(#F0A24A, 0.30)",
+        stop="#FF7A6B", stop_wash="alpha(#FF7A6B, 0.13)", stop_line="alpha(#FF7A6B, 0.40)",
+        hover="alpha(#E6E9EF, 0.055)", input="#191D26", badge_bg="#2C3342",
+        badge_ink="#C3CAD8", disabled="#5A6170", shadow="alpha(#000000, 0.28)",
+        focus="#8AB4FF", focus_ring="alpha(#8AB4FF, 0.28)",
+    ),
 }
 CSS = b"""
-window, list { background-color: @pk_bg; color: @pk_ink; font-family: Inter; }
+window { background-color: @pk_bg; color: @pk_ink;
+         font-family: Inter, "Adwaita Sans", Cantarell, sans-serif; }
+list { background: none; color: @pk_ink; }
 row { padding: 0; border: none; background: none; }
 row:hover { background-color: @pk_hover; }
-row.leftover { box-shadow: inset 3px 0 @pk_lamp; }
 
-.port { font-size: 26px; font-weight: 300; font-feature-settings: "tnum"; color: @pk_ink;
-        min-width: 84px; }
-row.leftover .port { color: @pk_lamp; }
-.cmd { font-family: "JetBrainsMono NF", monospace; font-size: 12.5px; color: @pk_ink; }
-.status { font-size: 12px; color: @pk_muted; }
-row.leftover .status { color: @pk_lamp; font-weight: 600; }
-.error { font-size: 12px; color: @pk_stop; }
+headerbar { background-color: @pk_bg; background-image: none; border: none;
+            border-bottom: 1px solid @pk_rule; box-shadow: none; min-height: 56px;
+            padding: 0 8px; }
+.app-title { font-size: 15px; font-weight: 700; color: @pk_ink; }
+.app-subtitle { font-size: 11.5px; color: @pk_muted; }
+button.icon-button { background: none; background-image: none; border: 1px solid transparent;
+                     box-shadow: none; text-shadow: none; padding: 6px; border-radius: 9px;
+                     color: @pk_muted; min-width: 18px; min-height: 18px;
+                     transition: background-color 120ms ease, color 120ms ease; }
+button.icon-button:hover { background-color: @pk_hover; color: @pk_ink; }
+button.icon-button.active { background-color: @pk_surface2; color: @pk_ink; }
+button.icon-button:focus { border-color: @pk_focus; background-color: @pk_hover;
+                           color: @pk_ink; }
 
-.project { font-size: 15px; font-weight: 600; color: @pk_ink; }
-.path { font-size: 11.5px; color: @pk_faint; }
-.project-head { border-top: 1px solid @pk_rule; }
-.project-head.first { border-top: none; }
-
-button.stop { background: none; border: none; box-shadow: none; color: @pk_muted;
-              font-weight: 500; padding: 4px 10px; }
-button.stop:hover, button.stop:focus { color: @pk_stop; background-color: @pk_stop_wash; }
-button.stop:disabled { color: @pk_disabled; }
-
-button.sweep { background-image: none; background-color: @pk_lamp; color: @pk_lamp_text;
-               border: none; box-shadow: none; font-weight: 600; padding: 3px 12px; }
+button.sweep { background-image: none; background-color: @pk_lamp_fill; color: @pk_lamp_text;
+               border: 1px solid transparent; box-shadow: none; text-shadow: none;
+               font-weight: 700; font-size: 12.5px; padding: 6px 14px; border-radius: 999px;
+               transition: background-color 120ms ease; }
 button.sweep:hover { background-color: @pk_lamp_hover; }
-button.sweep:disabled { background-color: @pk_lamp_off; color: @pk_lamp_text; }
+button.sweep:disabled { background-color: @pk_surface2; color: @pk_muted;
+                        border-color: @pk_rule; }
+button.sweep:focus { border-color: @pk_focus;
+                     box-shadow: 0 0 0 3px @pk_focus_ring; }
 
-.empty-title { font-size: 17px; font-weight: 600; color: @pk_ink; }
+button.stop { background: none; background-image: none; border: 1px solid @pk_rule;
+              box-shadow: none; text-shadow: none; color: @pk_muted; font-weight: 600;
+              font-size: 12px; padding: 5px 13px; border-radius: 999px; min-height: 22px;
+              transition: background-color 120ms ease, color 120ms ease,
+                          border-color 120ms ease; }
+button.stop:hover { color: @pk_stop; background-color: @pk_stop_wash;
+                    border-color: @pk_stop_line; }
+button.stop:active { background-color: @pk_stop_wash; }
+button.stop:focus { border-color: @pk_focus;
+                    box-shadow: 0 0 0 3px @pk_focus_ring; }
+button.stop:disabled { color: @pk_disabled; border-color: @pk_rule;
+                       background: none; }
+button.stop spinner, button.sweep spinner { color: inherit; }
+
+entry.search-entry { background-color: @pk_input; background-image: none; color: @pk_ink;
+                     border: 1px solid @pk_rule; border-radius: 10px; min-height: 38px;
+                     padding: 0 12px; box-shadow: none; }
+entry.search-entry:focus { border-color: @pk_focus;
+                           box-shadow: 0 0 0 3px @pk_focus_ring; }
+entry.search-entry image { color: @pk_muted; }
+
+.leftover-banner { background-color: @pk_lamp_wash; border: 1px solid @pk_lamp_line;
+                   border-radius: 12px; }
+.banner-title { font-size: 13px; font-weight: 700; color: @pk_lamp_ink; }
+.banner-body { font-size: 12px; color: @pk_muted; }
+.banner-dot { background-color: @pk_lamp; border-radius: 4px; min-width: 8px;
+              min-height: 8px; }
+
+button.pill { background: none; background-image: none; border: 1px solid @pk_rule;
+              box-shadow: none; text-shadow: none; color: @pk_ink; font-weight: 600;
+              font-size: 12px; padding: 6px 14px; border-radius: 999px; }
+button.pill:hover { background-color: @pk_hover; }
+button.pill:focus { border-color: @pk_focus;
+                    box-shadow: 0 0 0 3px @pk_focus_ring; }
+
+.toast { background-color: @pk_ink; color: @pk_bg; padding: 8px 14px;
+         border-radius: 999px; font-size: 12px; font-weight: 600;
+         box-shadow: 0 4px 16px @pk_shadow; }
+.empty-icon { color: @pk_muted; }
+
+.project-card { background-color: @pk_surface; border: 1px solid @pk_rule;
+                border-radius: 14px; box-shadow: 0 1px 2px @pk_shadow; }
+.project-head { border-bottom: 1px solid @pk_rule; }
+.project-badge { background-color: @pk_badge_bg; border: 1px solid @pk_rule;
+                 border-radius: 9px; color: @pk_badge_ink; font-size: 13px;
+                 font-weight: 700; }
+.project { font-size: 14px; font-weight: 700; color: @pk_ink; }
+.path { font-family: "JetBrainsMono NF", "JetBrains Mono", monospace; font-size: 11px;
+        color: @pk_muted; }
+.count { font-size: 11.5px; color: @pk_muted; }
+
+.job-row.sep { border-top: 1px solid @pk_rule; }
+.job-row.last { border-radius: 0 0 14px 14px; }
+.job-row.leftover { box-shadow: inset 3px 0 @pk_lamp; background-color: @pk_lamp_row; }
+.job-row.leftover:hover { background-color: @pk_lamp_row_hover; }
+
+button.port-button { background: none; background-image: none; border: 1px solid transparent;
+                     box-shadow: none; text-shadow: none; padding: 4px 8px;
+                     border-radius: 10px; min-width: 78px;
+                     transition: background-color 120ms ease; }
+button.port-button:hover { background-color: @pk_surface_hover;
+                           border-color: @pk_rule; }
+button.port-button:focus { border-color: @pk_focus;
+                           box-shadow: 0 0 0 3px @pk_focus_ring; }
+.port-tag { font-family: "JetBrainsMono NF", "JetBrains Mono", monospace; font-size: 9px;
+            font-weight: 700; letter-spacing: 1.1px; color: @pk_muted; }
+.port-number { font-family: "JetBrainsMono NF", "JetBrains Mono", monospace; font-size: 21px;
+               font-weight: 700; font-feature-settings: "tnum"; color: @pk_ink; }
+.port-plus { font-family: "JetBrainsMono NF", "JetBrains Mono", monospace; font-size: 10px;
+             font-weight: 700; color: @pk_muted; }
+.port-none { font-family: "JetBrainsMono NF", "JetBrains Mono", monospace; font-size: 17px;
+             color: @pk_muted; }
+.job-row.leftover .port-number, .job-row.leftover .port-tag,
+.job-row.leftover .port-plus, .job-row.leftover .port-none { color: @pk_lamp_ink; }
+
+.cmd { font-family: "JetBrainsMono NF", "JetBrains Mono", monospace; font-size: 12.5px;
+       color: @pk_ink; }
+.dot { background-color: @pk_faint; border-radius: 4px; min-width: 7px; min-height: 7px; }
+.job-row.leftover .dot { background-color: @pk_lamp; }
+.status { font-size: 11.5px; color: @pk_muted; }
+.job-row.leftover .status { color: @pk_lamp_ink; font-weight: 600; }
+.proc-count { font-size: 11.5px; color: @pk_muted; }
+.error { font-size: 11.5px; color: @pk_stop; }
+
+.empty-title { font-size: 17px; font-weight: 700; color: @pk_ink; }
 .empty-body { font-size: 12.5px; color: @pk_muted; }
 """
 
@@ -364,18 +468,52 @@ def theme_installed(name: str) -> bool:
 STATUS = {Origin.ORPHAN: "Left running", Origin.TERMINAL: "In an open terminal",
           Origin.AGENT: "Started by an agent", Origin.APP: "Desktop app",
           Origin.SERVICE: "Background service"}
+APP_ID = "io.github.fchery87.Ports"
 
 
 def leftovers(jobs: list[Job]) -> list[Job]:
     return [j for j in jobs if j.origin is Origin.ORPHAN]
 
 
+def summary(jobs: list[Job]) -> str:
+    if not jobs:
+        return "Nothing running"
+    parts = [f"{len(jobs)} running"]
+    left = len(leftovers(jobs))
+    if left:
+        parts.append(f"{left} left over")
+    return " · ".join(parts)
+
+
+def filter_jobs(jobs: list[Job], query: str) -> list[Job]:
+    """Jobs matching every word in query across project, command, port and status."""
+    terms = query.lower().split()
+    if not terms:
+        return jobs
+    out = []
+    for job in jobs:
+        hay = " ".join((STATUS[job.origin], job.project or "other",
+                        short_cmd(job.root, 500), job.root.cmdline,
+                        *(p.cmdline for p in job.procs),
+                        *(str(p) for p in job.ports))).lower()
+        if all(t in hay for t in terms):
+            out.append(job)
+    return out
+
+
 def main() -> None:
     import gi
     gi.require_version("Gtk", "3.0")
     gi.require_version("Gdk", "3.0")
-    from gi.repository import Gdk, Gio, GLib, Gtk, Pango
+    from gi.repository import Gdk, GdkPixbuf, Gio, GLib, Gtk, Pango
 
+    try:  # optional: no tray when libayatana-appindicator isn't installed
+        gi.require_version("AyatanaAppIndicator3", "0.1")
+        from gi.repository import AyatanaAppIndicator3 as Indicator
+    except (ValueError, ImportError):
+        Indicator = None
+
+    GLib.set_prgname(APP_ID)  # Wayland/X11 app id, so the dock matches the desktop entry
     Gtk.Window.set_default_icon_name("ports")
 
     def label(text="", classes=(), markup=None, **kw):
@@ -386,12 +524,10 @@ def main() -> None:
             w.get_style_context().add_class(c)
         return w
 
-    def stop_button(text, busy, on_click):
-        b = Gtk.Button(label="Stopping…" if busy else text, valign=Gtk.Align.CENTER,
-                       sensitive=not busy)
-        b.get_style_context().add_class("stop")
-        b.connect("clicked", lambda _b: on_click())
-        return b
+    def style(widget, *classes):
+        for c in classes:
+            widget.get_style_context().add_class(c)
+        return widget
 
     def vbox(*children, spacing=0, **kw):
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=spacing, **kw)
@@ -399,23 +535,72 @@ def main() -> None:
             box.add(c)
         return box
 
+    def hbox(*children, spacing=0, **kw):
+        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=spacing, **kw)
+        for c in children:
+            box.add(c)
+        return box
+
+    icon_cache = {}
+
+    def app_icon_image(size):
+        base = os.path.dirname(os.path.abspath(__file__))
+        sizes = (16, 22, 24, 32, 48, 64, 128, 256, 512, 1024)
+        src = next((s for s in sizes if s >= size), sizes[-1])
+        key = (src, size)
+        if key not in icon_cache:
+            path = os.path.join(base, "brand", "icons", f"{src}x{src}", "ports.png")
+            pix = None
+            if os.path.exists(path):
+                try:
+                    pix = GdkPixbuf.Pixbuf.new_from_file_at_scale(path, size, size, True)
+                except GLib.Error:
+                    pix = None
+            icon_cache[key] = pix
+        if icon_cache[key] is not None:
+            return Gtk.Image.new_from_pixbuf(icon_cache[key])
+        img = Gtk.Image.new_from_icon_name("ports", Gtk.IconSize.DIALOG)
+        img.set_pixel_size(size)
+        return img
+
+    def set_button_state(button, text, busy):
+        child = button.get_child()
+        if child is not None:
+            button.remove(child)
+        if busy:
+            spinner = Gtk.Spinner()
+            spinner.set_size_request(13, 13)
+            spinner.start()
+            inner = hbox(spinner, label(text), spacing=6)
+            button.add(inner)
+            inner.show_all()
+            button.set_sensitive(False)
+        else:
+            button.set_label(text)
+            button.set_sensitive(True)
+        button.get_accessible().set_name(text)
+
+    def stop_button(text, busy, on_click, accessible=None):
+        b = Gtk.Button(valign=Gtk.Align.CENTER)
+        style(b, "stop")
+        set_button_state(b, "Stopping…" if busy else text, busy)
+        if accessible:
+            b.get_accessible().set_name(accessible)
+        b.connect("clicked", lambda _b: on_click())
+        return b
+
     def short_path(path):
         home = os.path.expanduser("~")
         parent = os.path.dirname(path)
         return "~" + parent[len(home):] if parent.startswith(home) else parent
 
-    class JobRow(Gtk.ListBoxRow):
-        def __init__(self, job: Job, child):
-            super().__init__(activatable=False)
-            self.job = job
-            if job.origin is Origin.ORPHAN:
-                self.get_style_context().add_class("leftover")
-            self.add(child)
-
     class App(Gtk.Window):
-        def __init__(self):
+        def __init__(self, application=None):
             super().__init__(title="Ports")
-            self.set_default_size(600, 460)
+            if application is not None:
+                self.set_application(application)
+            self.set_default_size(640, 600)
+            self.set_size_request(520, 400)
             screen, prio = Gdk.Screen.get_default(), Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION
             self.palette = Gtk.CssProvider()
             rules = Gtk.CssProvider()
@@ -430,31 +615,203 @@ def main() -> None:
             self.settings.connect("notify::gtk-application-prefer-dark-theme",
                                   lambda *_: GLib.idle_add(self.apply_palette))
             self.watch_color_scheme()
-            self.header = Gtk.HeaderBar(title="Ports", show_close_button=True)
-            self.sweep = Gtk.Button(valign=Gtk.Align.CENTER, no_show_all=True)
-            self.sweep.get_style_context().add_class("sweep")
-            self.sweep.connect("clicked", lambda _b: self.stop(leftovers(self.current)))
-            self.header.pack_start(self.sweep)
-            self.set_titlebar(self.header)
-            self.listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
-            self.listbox.set_header_func(self.make_header)
-            empty = vbox(
-                label("Nothing left running", ["empty-title"], xalign=0.5),
-                label("Servers and workers you start in a project folder show up here, "
-                      "so you can stop them when a port is taken.", ["empty-body"],
-                      xalign=0.5, justify=Gtk.Justification.CENTER, wrap=True,
-                      max_width_chars=44),
-                spacing=6, valign=Gtk.Align.CENTER, margin=32)
-            empty.show_all()
-            self.listbox.set_placeholder(empty)
-            scroller = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
-            scroller.add(self.listbox)
-            self.add(scroller)
+
             self.current: list[Job] = []
             self.stopping: set[int] = set()
             self.errors: dict[int, str] = {}
+            self.query = ""
+            self.search_open = False
+            self.toast_source = 0
+            self.quitting = False
+            self.tray = None
+            self.tray_stop = None
+
+            # Header bar
+            self.subtitle = label("", ["app-subtitle"])
+            title_text = vbox(label("Ports", ["app-title"]), self.subtitle, spacing=1)
+            title_text.set_valign(Gtk.Align.CENTER)
+            title_box = hbox(app_icon_image(28), title_text, spacing=10)
+            title_box.set_valign(Gtk.Align.CENTER)
+            self.header = Gtk.HeaderBar(show_close_button=True)
+            self.header.pack_start(title_box)
+            self.search_button = Gtk.Button(valign=Gtk.Align.CENTER,
+                                            tooltip_text="Filter (Ctrl+F)")
+            style(self.search_button, "icon-button")
+            self.search_button.add(Gtk.Image.new_from_icon_name(
+                "system-search-symbolic", Gtk.IconSize.BUTTON))
+            self.search_button.connect("clicked", lambda _b: self.toggle_search())
+            self.header.pack_end(self.search_button)
+            self.set_titlebar(self.header)
+
+            self.root = vbox(spacing=0)
+
+            # Filter bar, revealed on demand
+            self.search_entry = Gtk.SearchEntry(
+                placeholder_text="Filter by project, command or port")
+            style(self.search_entry, "search-entry")
+            self.search_entry.connect("search-changed", self.on_search_changed)
+            self.search_entry.connect("stop-search", lambda _e: self.close_search())
+            search_wrap = Gtk.Box(margin_start=20, margin_end=20, margin_top=12)
+            search_wrap.pack_start(self.search_entry, True, True, 0)
+            self.search_revealer = Gtk.Revealer(
+                transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN)
+            self.search_revealer.add(search_wrap)
+            self.search_revealer.set_reveal_child(False)
+            self.root.pack_start(self.search_revealer, False, False, 0)
+
+            # Leftover banner, revealed only when something is left running
+            banner_dot = Gtk.Box(valign=Gtk.Align.CENTER)
+            banner_dot.set_size_request(8, 8)
+            style(banner_dot, "banner-dot")
+            self.banner_title = label("", ["banner-title"])
+            self.banner_body = label("", ["banner-body"], ellipsize=Pango.EllipsizeMode.END)
+            banner_text = vbox(self.banner_title, self.banner_body, spacing=1)
+            banner_text.set_valign(Gtk.Align.CENTER)
+            banner_text.set_hexpand(True)
+            self.sweep = Gtk.Button(valign=Gtk.Align.CENTER)
+            style(self.sweep, "sweep")
+            self.sweep.connect("clicked", lambda _b: self.stop(leftovers(self.current)))
+            banner_inner = hbox(banner_dot, banner_text, self.sweep, spacing=12,
+                                margin_start=14, margin_end=12, margin_top=10,
+                                margin_bottom=10)
+            self.banner = Gtk.Box(margin_start=20, margin_end=20, margin_top=12)
+            style(self.banner, "leftover-banner")
+            self.banner.add(banner_inner)
+            self.banner_revealer = Gtk.Revealer(
+                transition_type=Gtk.RevealerTransitionType.SLIDE_DOWN)
+            self.banner_revealer.add(self.banner)
+            self.banner_revealer.set_reveal_child(False)
+            self.root.pack_start(self.banner_revealer, False, False, 0)
+
+            # Main list
+            self.content = vbox(spacing=12, margin_start=20, margin_end=20,
+                                margin_top=14, margin_bottom=20)
+            self.content.set_vexpand(True)
+            scroller = Gtk.ScrolledWindow(hscrollbar_policy=Gtk.PolicyType.NEVER)
+            scroller.add(self.content)
+            self.root.pack_start(scroller, True, True, 0)
+
+            # Toast overlay for copy confirmation
+            self.toast_label = label("", ["toast"], xalign=0.5)
+            toast_wrap = Gtk.Box(halign=Gtk.Align.CENTER, valign=Gtk.Align.END,
+                                 margin_bottom=20)
+            toast_wrap.add(self.toast_label)
+            self.toast_revealer = Gtk.Revealer(
+                transition_type=Gtk.RevealerTransitionType.CROSSFADE)
+            self.toast_revealer.add(toast_wrap)
+            self.toast_revealer.set_reveal_child(False)
+            self.overlay = Gtk.Overlay()
+            self.overlay.add(self.root)
+            self.overlay.add_overlay(self.toast_revealer)
+            self.overlay.set_overlay_pass_through(self.toast_revealer, True)
+            self.add(self.overlay)
+
+            self.setup_tray()
+            self.connect("delete-event", self.on_delete)
+            self.connect("key-press-event", self.on_key)
             self.refresh(force=True)
             GLib.timeout_add_seconds(2, self.refresh)
+
+        def setup_tray(self):
+            if Indicator is None:
+                return
+            try:
+                indicator = Indicator.Indicator.new(
+                    "ports", "ports-symbolic",
+                    Indicator.IndicatorCategory.APPLICATION_STATUS)
+                menu = Gtk.Menu()
+                open_item = Gtk.MenuItem.new_with_label("Open Ports")
+                open_item.connect("activate", lambda _i: self.show_window())
+                self.tray_stop = Gtk.MenuItem.new_with_label("Nothing left running")
+                self.tray_stop.set_sensitive(False)
+                self.tray_stop.connect(
+                    "activate", lambda _i: self.stop(leftovers(self.current)))
+                quit_item = Gtk.MenuItem.new_with_label("Quit Ports")
+                quit_item.connect("activate", lambda _i: self.quit_app())
+                for item in (open_item, self.tray_stop, Gtk.SeparatorMenuItem(),
+                             quit_item):
+                    menu.append(item)
+                menu.show_all()
+                indicator.set_menu(menu)
+                indicator.set_title("Ports")
+                indicator.set_status(Indicator.IndicatorStatus.ACTIVE)
+                self.tray = indicator
+            except Exception:  # a broken tray must never stop the window from opening
+                self.tray = self.tray_stop = None
+
+        def on_delete(self, *_):
+            if self.tray is not None and not self.quitting:
+                self.hide()
+                return True
+            return False
+
+        def show_window(self):
+            self.show()
+            self.present()
+            self.set_focus(None)
+
+        def quit_app(self):
+            self.quitting = True
+            if self.tray is not None:
+                self.tray.set_status(Indicator.IndicatorStatus.PASSIVE)
+            self.destroy()
+            app = self.get_application()
+            if app is not None:
+                app.quit()
+
+        def on_key(self, _widget, event):
+            state = event.state & Gtk.accelerator_get_default_mod_mask()
+            key = (Gdk.keyval_name(Gdk.keyval_to_lower(event.keyval)) or "").lower()
+            if state == Gdk.ModifierType.CONTROL_MASK and key == "f":
+                self.open_search()
+                return True
+            if key == "escape" and self.search_open:
+                self.close_search()
+                return True
+            return False
+
+        def toggle_search(self):
+            if self.search_open:
+                self.close_search()
+            else:
+                self.open_search()
+
+        def open_search(self):
+            self.search_open = True
+            self.search_revealer.set_reveal_child(True)
+            self.search_button.get_style_context().add_class("active")
+            self.search_entry.grab_focus()
+
+        def close_search(self):
+            self.search_open = False
+            if self.search_entry.get_text():
+                self.search_entry.set_text("")
+            self.search_revealer.set_reveal_child(False)
+            self.search_button.get_style_context().remove_class("active")
+            self.set_focus(None)
+
+        def on_search_changed(self, entry):
+            self.query = entry.get_text()
+            self.rebuild()
+            return False
+
+        def show_toast(self, text):
+            self.toast_label.set_text(text)
+            self.toast_revealer.set_reveal_child(True)
+            if self.toast_source:
+                GLib.source_remove(self.toast_source)
+            self.toast_source = GLib.timeout_add(1600, self.hide_toast)
+
+        def hide_toast(self):
+            self.toast_revealer.set_reveal_child(False)
+            self.toast_source = 0
+            return False
+
+        def copy_port(self, port):
+            addr = f"localhost:{port}"
+            clipboard = Gtk.Clipboard.get(Gdk.SELECTION_CLIPBOARD)
+            clipboard.set_text(addr, -1)
+            self.show_toast(f"Copied {addr}")
 
         def watch_color_scheme(self):
             try:
@@ -508,63 +865,204 @@ def main() -> None:
             return True
 
         def rebuild(self):
-            for child in self.listbox.get_children():
-                self.listbox.remove(child)
+            for child in self.content.get_children():
+                self.content.remove(child)
             left = leftovers(self.current)
             busy = bool(left) and all(j.root.pid in self.stopping for j in left)
-            self.sweep.set_label("Stopping…" if busy else f"Stop {len(left)} left running")
-            self.sweep.set_sensitive(not busy)
-            self.sweep.set_visible(bool(left))
-            n = len(self.current)
-            self.header.set_subtitle(f"{n} running" if n else "")
-            for job in self.current:
-                self.listbox.add(self.make_row(job))
-            self.listbox.show_all()
+            if left:
+                self.banner_title.set_text(f"{len(left)} left running")
+                self.banner_body.set_text(
+                    "Terminals are closed, but these jobs still hold ports.")
+                self.banner_body.set_tooltip_text(
+                    "Terminals are closed, but these jobs still hold ports.")
+                set_button_state(self.sweep,
+                                 "Stopping…" if busy else f"Stop {len(left)} left running",
+                                 busy)
+            self.banner_revealer.set_reveal_child(bool(left))
 
-        def make_header(self, row, before):
-            project = row.job.project
-            if before is not None and before.job.project == project:
-                return row.set_header(None)
+            filtered = filter_jobs(self.current, self.query)
+            if not self.current:
+                self.subtitle.set_text(summary(self.current))
+                self.content.add(self.empty_state())
+            elif not filtered:
+                self.subtitle.set_text(f"0 of {len(self.current)} shown")
+                self.content.add(self.empty_state(self.query))
+            else:
+                self.subtitle.set_text(
+                    summary(self.current) if not self.query.strip()
+                    else f"{len(filtered)} of {len(self.current)} shown")
+                groups: list[tuple[str | None, list[Job]]] = []
+                for job in filtered:
+                    if groups and groups[-1][0] == job.project:
+                        groups[-1][1].append(job)
+                    else:
+                        groups.append((job.project, [job]))
+                for project, jobs in groups:
+                    self.content.add(self.make_project_card(project, jobs))
+            self.content.show_all()
+            self.search_button.set_tooltip_text(
+                "Close filter (Esc)" if self.search_open else "Filter (Ctrl+F)")
+            self.sync_tray()
+
+        def sync_tray(self):
+            if self.tray is None:
+                return
+            n = len(self.current)
+            left = leftovers(self.current)
+            busy = bool(left) and all(j.root.pid in self.stopping for j in left)
+            if left:
+                self.tray_stop.set_label(
+                    "Stopping…" if busy else f"Stop {len(left)} left running")
+            else:
+                self.tray_stop.set_label("Nothing left running")
+            self.tray_stop.set_sensitive(bool(left) and not busy)
+            self.tray.set_title(f"Ports — {n} running" if n else "Ports")
+
+        def empty_state(self, query=None):
+            box = vbox(spacing=8, valign=Gtk.Align.CENTER, vexpand=True,
+                       margin_start=32, margin_end=32, margin_top=24, margin_bottom=48)
+            if query is not None and query.strip():
+                icon = Gtk.Image.new_from_icon_name("system-search-symbolic",
+                                                    Gtk.IconSize.DIALOG)
+                icon.set_pixel_size(40)
+                style(icon, "empty-icon")
+                icon.set_halign(Gtk.Align.CENTER)
+                box.add(icon)
+                box.add(label("No matches", ["empty-title"], xalign=0.5))
+                body = label(
+                    f"Nothing matches “{query.strip()}”. Try a project name, "
+                    "command or port.", ["empty-body"], xalign=0.5,
+                    justify=Gtk.Justification.CENTER, wrap=True, max_width_chars=46)
+                box.add(body)
+                clear = Gtk.Button(label="Clear filter", halign=Gtk.Align.CENTER,
+                                   margin_top=6)
+                style(clear, "pill")
+                clear.connect("clicked", lambda _b: self.search_entry.set_text(""))
+                box.add(clear)
+            else:
+                icon = app_icon_image(88)
+                icon.set_halign(Gtk.Align.CENTER)
+                box.add(icon)
+                box.add(label("Nothing left running", ["empty-title"], xalign=0.5,
+                              margin_top=4))
+                body = label(
+                    "Servers and workers you start in a project folder show up here, "
+                    "so you can stop them when a port is taken.", ["empty-body"],
+                    xalign=0.5, justify=Gtk.Justification.CENTER, wrap=True,
+                    max_width_chars=46)
+                box.add(body)
+            return box
+
+        def make_project_card(self, project, jobs):
+            card = vbox()
+            style(card, "project-card")
             name = os.path.basename(project) if project else "Other"
-            text = vbox(label(name, ["project"], ellipsize=Pango.EllipsizeMode.END), spacing=1)
-            box = Gtk.Box(spacing=12, margin_start=20, margin_end=14, margin_top=18,
-                          margin_bottom=4)
-            box.pack_start(text, True, True, 0)
-            if project:  # no bulk stop for the unrelated grab bag under "Other"
-                text.add(label(short_path(project), ["path"], tooltip_text=project,
-                               ellipsize=Pango.EllipsizeMode.START))
-                jobs = [j for j in self.current if j.project == project]
-                if len(jobs) > 1:
-                    busy = all(j.root.pid in self.stopping for j in jobs)
-                    box.pack_end(stop_button("Stop all", busy, lambda: self.stop(jobs)),
-                                 False, False, 0)
-            head = vbox(box)
-            head.get_style_context().add_class("project-head")
-            if before is None:
-                head.get_style_context().add_class("first")
-            head.show_all()
-            row.set_header(head)
+            badge = label(name[:1].upper(), ["project-badge"], xalign=0.5, yalign=0.5)
+            badge.set_size_request(30, 30)
+            badge.set_valign(Gtk.Align.CENTER)
+            title = label(name, ["project"], ellipsize=Pango.EllipsizeMode.END,
+                          tooltip_text=project)
+            text = vbox(title, spacing=1)
+            text.set_valign(Gtk.Align.CENTER)
+            text.set_hexpand(True)
+            if project:
+                text.add(label(short_path(project), ["path"],
+                               ellipsize=Pango.EllipsizeMode.START, tooltip_text=project))
+            else:
+                text.add(label("No project folder", ["path"]))
+            head = hbox(badge, text, spacing=10, margin_start=14, margin_end=14,
+                        margin_top=11, margin_bottom=11)
+            style(head, "project-head")
+            if project:
+                all_jobs = [j for j in self.current if j.project == project]
+                right = hbox(spacing=10)
+                right.set_valign(Gtk.Align.CENTER)
+                right.add(label(f"{len(all_jobs)} job" + ("" if len(all_jobs) == 1 else "s"),
+                                ["count"], valign=Gtk.Align.CENTER))
+                if len(all_jobs) > 1:
+                    busy = all(j.root.pid in self.stopping for j in all_jobs)
+                    right.add(stop_button("Stop all", busy,
+                                          lambda js=all_jobs: self.stop(js),
+                                          accessible=f"Stop all jobs in {name}"))
+                head.pack_end(right, False, False, 0)
+            else:
+                all_jobs = [j for j in self.current if j.project is None]
+                right = label(f"{len(all_jobs)} job" + ("" if len(all_jobs) == 1 else "s"),
+                              ["count"], valign=Gtk.Align.CENTER)
+                head.pack_end(right, False, False, 0)
+            card.add(head)
+
+            listbox = Gtk.ListBox(selection_mode=Gtk.SelectionMode.NONE)
+            for i, job in enumerate(jobs):
+                row = self.make_row(job)
+                if i:
+                    row.get_style_context().add_class("sep")
+                if i == len(jobs) - 1:
+                    row.get_style_context().add_class("last")
+                listbox.add(row)
+            card.add(listbox)
+            return card
 
         def make_row(self, job: Job) -> Gtk.ListBoxRow:
-            port = label(str(job.ports[0]) if job.ports else "", ["port"], xalign=1,
-                         valign=Gtk.Align.START, tooltip_text="Listening on " + ", ".join(
-                             f"localhost:{p}" for p in job.ports) if job.ports else None)
-            more = f"   +{len(job.ports) - 1} more ports" if len(job.ports) > 1 else ""
-            text = vbox(
-                label(short_cmd(job.root), ["cmd"], ellipsize=Pango.EllipsizeMode.END,
-                      tooltip_text=job.root.cmdline),
-                label(STATUS[job.origin] + more, ["status"], tooltip_text="\n".join(
-                    f"PID {p.pid}  {short_cmd(p, 80)}" for p in job.procs)),
-                spacing=3, valign=Gtk.Align.CENTER)
+            box = hbox(spacing=12, margin_start=10, margin_end=14,
+                       margin_top=8, margin_bottom=8)
+            if job.ports:
+                port_label = label(str(job.ports[0]), ["port-number"], xalign=0.5)
+                port_line = hbox(port_label, spacing=2, halign=Gtk.Align.CENTER)
+                if len(job.ports) > 1:
+                    port_line.add(label(f"+{len(job.ports) - 1}", ["port-plus"],
+                                        valign=Gtk.Align.END))
+                port_box = vbox(label("PORT", ["port-tag"], xalign=0.5), port_line,
+                                spacing=0, valign=Gtk.Align.CENTER)
+                port_btn = Gtk.Button(valign=Gtk.Align.CENTER,
+                                      relief=Gtk.ReliefStyle.NONE)
+                port_btn.set_size_request(94, -1)
+                style(port_btn, "port-button")
+                port_btn.add(port_box)
+                addr = f"localhost:{job.ports[0]}"
+                extra = ("  ·  " + ", ".join(f"localhost:{p}" for p in job.ports[1:])
+                         if len(job.ports) > 1 else "")
+                port_btn.set_tooltip_text(f"Copy {addr}{extra}")
+                port_btn.get_accessible().set_name(f"Copy {addr}")
+                port_btn.connect("clicked", lambda _b, p=job.ports[0]: self.copy_port(p))
+                box.pack_start(port_btn, False, False, 0)
+            else:
+                port_box = vbox(label("NO PORT", ["port-tag"], xalign=0.5),
+                                label("—", ["port-none"], xalign=0.5),
+                                spacing=0, valign=Gtk.Align.CENTER)
+                port_box.set_size_request(94, -1)
+                box.pack_start(port_box, False, False, 0)
+
+            cmd = label(short_cmd(job.root), ["cmd"], ellipsize=Pango.EllipsizeMode.END,
+                        tooltip_text=job.root.cmdline)
+            dot = Gtk.Box(valign=Gtk.Align.CENTER)
+            dot.set_size_request(7, 7)
+            style(dot, "dot")
+            meta = hbox(dot, label(STATUS[job.origin], ["status"]),
+                        spacing=6, valign=Gtk.Align.CENTER)
+            if len(job.procs) > 1:
+                meta.add(label(f"· {len(job.procs)} processes", ["proc-count"],
+                               valign=Gtk.Align.CENTER))
+            meta.set_tooltip_text("\n".join(
+                f"PID {p.pid}  {short_cmd(p, 80)}" for p in job.procs))
+            children = [cmd, meta]
             if job.root.pid in self.errors:
-                text.add(label(self.errors[job.root.pid], ["error"], wrap=True))
-            box = Gtk.Box(spacing=16, margin_start=8, margin_end=14, margin_top=7,
-                          margin_bottom=7)
-            box.pack_start(port, False, False, 0)
+                children.append(label(self.errors[job.root.pid], ["error"], wrap=True))
+            text = vbox(*children, spacing=3)
+            text.set_valign(Gtk.Align.CENTER)
+            text.set_hexpand(True)
             box.pack_start(text, True, True, 0)
-            box.pack_end(stop_button("Stop", job.root.pid in self.stopping,
-                                     lambda: self.stop([job])), False, False, 0)
-            return JobRow(job, box)
+            box.pack_end(stop_button(
+                "Stop", job.root.pid in self.stopping,
+                lambda j=job: self.stop([j]),
+                accessible="Stop " + short_cmd(job.root, 48)),
+                False, False, 0)
+            row = Gtk.ListBoxRow(activatable=False)
+            style(row, "job-row")
+            if job.origin is Origin.ORPHAN:
+                style(row, "leftover")
+            row.add(box)
+            return row
 
         def stop(self, jobs):
             for job in jobs:
@@ -583,11 +1081,18 @@ def main() -> None:
             self.refresh(force=True)
             return False
 
-    win = App()
-    win.connect("destroy", Gtk.main_quit)
-    win.show_all()
-    win.set_focus(None)
-    Gtk.main()
+    application = Gtk.Application(application_id=APP_ID)
+    win = None
+
+    def activate(app):
+        nonlocal win
+        if win is None:
+            win = App(app)
+            win.show_all()
+        win.show_window()
+
+    application.connect("activate", activate)
+    application.run(None)
 
 
 if __name__ == "__main__":

@@ -30,7 +30,7 @@ The mark is a brass **porthole with a red stop button** at its centre. A porthol
 
 ## Installed by the app
 
-`./install.sh` copies the desktop entry to `$XDG_DATA_HOME/applications/portkill.desktop` with `Icon=ports`, and installs the icons into the hicolor theme:
+`./install.sh` copies the desktop entry to `$XDG_DATA_HOME/applications/io.github.fchery87.Ports.desktop` with `Icon=ports`, and installs the icons into the hicolor theme:
 
 - `icons/hicolor/scalable/apps/ports.svg`
 - `icons/hicolor/symbolic/apps/ports-symbolic.svg`
@@ -94,7 +94,7 @@ Marketing backgrounds are Deep Slate (`#1C2029`) mixed toward Night (`#14171F`),
 - Grouped by project, with the listening port shown at a glance.
 - Stop ends the whole process tree; Stop all clears a project; Stop N left running clears everything whose terminal has already closed.
 - Follows the desktop's light and dark mode live.
-- No packages to install: Python, GTK 3 and `ss` are all it needs.
+- No packages to install: Python, GTK 3 and `ss` are all it needs (add `libayatana-appindicator` for the tray icon).
 
 **Voice:** plain, practical, slightly wry. Say what the app does in short sentences — "frees the port", "ends the whole process tree", "left running". Use sentence case for headings. Keep uppercase mono for small labels only. No exclamation marks, no growth-hacker verbs.
 

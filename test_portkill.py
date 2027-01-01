@@ -1,7 +1,8 @@
 import unittest
 
-from portkill import (NO_PREFERENCE, PREFER_DARK, PREFER_LIGHT, Job, Origin, Proc, find_jobs,
-                      is_dev_runner, kill_targets, parse_ss, project_of, short_cmd, theme_for)
+from portkill import (NO_PREFERENCE, PALETTES, PREFER_DARK, PREFER_LIGHT, Job, Origin, Proc,
+                      filter_jobs, find_jobs, is_dev_runner, kill_targets, parse_ss, project_of,
+                      short_cmd, summary, theme_for)
 
 FIXTURE = """\
 LISTEN 0      4096      127.0.0.54:53   0.0.0.0:*
@@ -209,6 +210,28 @@ class ThemeForTest(unittest.TestCase):
              self.pick("WhiteSur-Light", NO_PREFERENCE), self.pick("Mint-Y", PREFER_DARK)],
             ["WhiteSur-Dark", "WhiteSur-Light", "Adwaita-dark", "Adwaita",
              "WhiteSur-Light", "Mint-Y"])
+
+
+class FilterAndSummaryTest(unittest.TestCase):
+    def setUp(self):
+        self.jobs = list(jobs_by_root().values())
+
+    def test_summary_counts_running_and_leftover(self):
+        self.assertEqual(summary(self.jobs), "5 running · 3 left over")
+        self.assertEqual(summary([]), "Nothing running")
+
+    def test_filter_matches_project_command_port_and_status(self):
+        pids = lambda query: [j.root.pid for j in filter_jobs(self.jobs, query)]
+        self.assertEqual(pids(""), [j.root.pid for j in self.jobs])
+        self.assertEqual(pids("3000"), [1074001])
+        self.assertEqual(pids("SCANFORGE 3000"), [1074001])
+        self.assertEqual(pids("make api"), [1073200])
+        self.assertEqual(pids("left running"), [1080000, 1075000, 1074001])
+        self.assertEqual(pids("open terminal"), [1073200])
+        self.assertEqual(pids("definitely missing"), [])
+
+    def test_light_and_dark_palettes_define_the_same_tokens(self):
+        self.assertEqual(set(PALETTES["light"]), set(PALETTES["dark"]))
 
 
 class KillTargetsTest(unittest.TestCase):

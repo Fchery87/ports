@@ -17,6 +17,7 @@ Ports is a small Linux desktop app that shows the dev servers and workers still 
 - Linux with GTK 3 and PyGObject (preinstalled on Linux Mint, Ubuntu and most GNOME-based desktops)
 - Python 3.10 or newer
 - `ss` from iproute2
+- Optional, for the system-tray icon: `libayatana-appindicator` (preinstalled on Omarchy)
 
 Nothing to install with pip.
 
@@ -32,11 +33,12 @@ cd ports
 
 ## Using it
 
-Each row is one thing you started: a dev server, a worker or a watcher, together with every process it spawned. Rows are grouped by project folder, and a port number at the left shows what the row is listening on.
+Each row is one thing you started: a dev server, a worker or a watcher, together with every process it spawned. Rows are grouped into project cards, and the port badge at the left shows what the row is listening on. Click a port badge to copy `localhost:PORT`.
 
 - **Stop** ends the row's whole process tree. It asks processes to exit, then forces any that are still running after two seconds.
 - **Stop all** ends every row in a project.
-- **Stop N left running** in the title bar ends everything whose terminal has already closed. These rows are marked in amber.
+- **Stop N left running** in the amber banner at the top ends everything whose terminal has already closed. Left-running rows are marked in amber.
+- **Filter** — click the magnifier or press `Ctrl+F` to filter by project, command, port or status. Press `Esc` to close it.
 
 Each row also has a status:
 
@@ -48,7 +50,11 @@ Each row also has a status:
 | Desktop app | A desktop program holding a port. Stop ends that program alone |
 | Background service | A systemd user service holding a port. Never included in the bulk stop |
 
-Hover over a port number to see its full address, over the command to see the full command line, and over the status to see every process ID in the row.
+Hover over a port badge to see every address it listens on, over the command to see the full command line, and over the status to see every process ID in the row.
+
+## System tray
+
+When `libayatana-appindicator` is installed, Ports keeps an icon in the system tray (for example the Omarchy bar). Closing the window hides it instead of quitting, and a second launch brings the window back rather than starting another copy. The tray menu has **Open Ports**, **Stop N left running** (which greys out when nothing is left running) and **Quit Ports**. Without the library, Ports works the same as before and closing the window quits it.
 
 ## What gets listed
 

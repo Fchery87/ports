@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Ports</title>
+  <desc>A porthole with a stop button, one-colour glyph for trays and panels.</desc>
+  <path fill="#FFFFFF" fill-rule="evenodd" d="M256 40a216 216 0 1 0 0 432 216 216 0 1 0 0-432zm0 64a152 152 0 1 1 0 304 152 152 0 1 1 0-304z"/>
+  <rect x="198" y="198" width="116" height="116" rx="26" fill="#FFFFFF"/>
+</svg>

@@ -376,6 +376,8 @@ def main() -> None:
     gi.require_version("Gdk", "3.0")
     from gi.repository import Gdk, Gio, GLib, Gtk, Pango
 
+    Gtk.Window.set_default_icon_name("ports")
+
     def label(text="", classes=(), markup=None, **kw):
         w = Gtk.Label(label=text, **{"xalign": 0, **kw})
         if markup is not None:

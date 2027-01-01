@@ -1,8 +1,10 @@
 [Desktop Entry]
 Type=Application
 Name=Ports
+GenericName=Dev Server Manager
 Comment=Find leftover dev jobs and stop them
 Exec=portkill.py
-Icon=network-server
+Icon=ports
+Keywords=dev;server;localhost;port;stop;processes;
 Terminal=false
 Categories=Development;

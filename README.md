@@ -1,4 +1,9 @@
-# Ports
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/marketing/readme-header-dark.png">
+    <img src="brand/marketing/readme-header-light.png" width="560" alt="Ports — stop the dev servers you forgot about">
+  </picture>
+</p>
 
 Ports is a small Linux desktop app that shows the dev servers and workers still running from your projects. Click Stop to end one. When `localhost:3000` is taken by a project you forgot about, Ports frees it so another project can use the port.
 
@@ -23,7 +28,7 @@ cd ports
 ./install.sh
 ```
 
-`install.sh` adds Ports to your application menu under Development. Run it again if you move the folder. To start Ports without installing, run `./portkill.py`.
+`install.sh` adds Ports to your application menu under Development, with its icon, and installs the icon into your user icon theme. Run it again if you move the folder. To start Ports without installing, run `./portkill.py`.
 
 ## Using it
 
@@ -65,6 +70,10 @@ Ports follows the system dark mode setting (System Settings → Themes on Linux 
 - Docker containers aren't listed. Their ports belong to a root-owned Docker process, so stop them with `docker compose stop`.
 - A dev process outside your home directory (for example in `/tmp`) is listed only if it holds a port.
 - A worker with no port that you start through a bare `bash -c '...'` wrapper isn't listed. Starting it with `make`, `npm` or the runtime directly works.
+
+## Brand and marketing assets
+
+The app icon, tray glyphs, logo lockups, brand sheet, social cards and copy live in [`brand/`](brand/README.md). `./install.sh` installs the icon into your user icon theme; the rest of the pack is ready for repo previews, README headers and a launch post.
 
 ## Development
 

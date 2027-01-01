@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <title>Ports</title>
+  <desc>A simplified porthole with a red stop button for small icon sizes.</desc>
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#2C3446"/>
+      <stop offset="1" stop-color="#14171F"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1">
+      <stop stop-color="#FFD79A"/>
+      <stop offset=".45" stop-color="#F0A24A"/>
+      <stop offset="1" stop-color="#B4651B"/>
+    </linearGradient>
+    <linearGradient id="stop" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#FF978B"/>
+      <stop offset="1" stop-color="#F05245"/>
+    </linearGradient>
+  </defs>
+  <rect x="28" y="28" width="456" height="456" rx="112" fill="url(#tile)"/>
+  <circle cx="256" cy="256" r="172" fill="url(#rim)"/>
+  <circle cx="256" cy="256" r="108" fill="#0F131B"/>
+  <rect x="204" y="204" width="104" height="104" rx="24" fill="url(#stop)"/>
+</svg>
